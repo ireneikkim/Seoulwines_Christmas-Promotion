@@ -1,0 +1,21 @@
+name: Refresh image versions
+on:
+  push:
+    branches: [main]
+    paths: ["images/**"]
+permissions:
+  contents: write
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/bump_versions.py
+      - name: Commit if changed
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+            git commit -am "이미지 버전 갱신"
+            git push
+          fi
